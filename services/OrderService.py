@@ -7,7 +7,7 @@ from services.BaseService import BaseService
 logger = get_logger(__name__)
 
 
-class OrderService(BaseService[OrderDTO]):
+class OrderService(BaseService[OrderDTO, None]):
     def __init__(self, collector: Collector[OrderDTO], repository: type[OrdersRepository]):
         super().__init__(collector, logger)
         self.repository = repository

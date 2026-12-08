@@ -46,8 +46,9 @@ class Scraper(ABC):
         ...
 
     @classmethod
-    async def _get_items(cls, existing_ids: set[int]) -> list:
+    async def _get_items(cls, existing_ids: set[int]) -> tuple[list, bool]:
         items = []
+        failed = False
 
         ids = await cls._get_ids()
         new_ids = [item_id for item_id in ids if item_id not in existing_ids]
@@ -57,14 +58,20 @@ class Scraper(ABC):
             try:
                 items.append(await cls._get_item(item_id))
             except Exception as e:
+                failed = True
                 logger.error(e)
                 continue
 
         logger.debug(f"Items: {items}")
-        return items
+        return items, failed
 
     @classmethod
     async def collect(cls, existing_ids: set[int]) -> list:
+        items, _ = await cls.collect_with_status(existing_ids)
+        return items
+
+    @classmethod
+    async def collect_with_status(cls, existing_ids: set[int]) -> tuple[list, bool]:
         return await cls._get_items(existing_ids)
 
 
@@ -116,7 +123,7 @@ class PlaywrightOrderScraper(Scraper, PlaywrightScraperMixin, ABC):
         return await cls.get_order(item_id)
 
     @classmethod
-    async def collect(cls, existing_ids: set[int]) -> list[OrderDTO]:
+    async def collect_with_status(cls, existing_ids: set[int]) -> tuple[list[OrderDTO], bool]:
         async with cls._browser_session():
             return await cls._get_items(existing_ids)
 
@@ -143,7 +150,7 @@ class PlaywrightVacancyScraper(Scraper, PlaywrightScraperMixin, ABC):
         return await cls.get_vacancy(item_id)
 
     @classmethod
-    async def collect(cls, existing_ids: set[int]) -> list[VacancyDTO]:
+    async def collect_with_status(cls, existing_ids: set[int]) -> tuple[list[VacancyDTO], bool]:
         async with cls._browser_session():
             return await cls._get_items(existing_ids)
 

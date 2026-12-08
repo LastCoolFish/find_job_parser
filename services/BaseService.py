@@ -5,9 +5,10 @@ from typing import Generic, TypeVar
 from collectors.Collector import Collector
 
 TDto = TypeVar("TDto")
+TResult = TypeVar("TResult")
 
 
-class BaseService(ABC, Generic[TDto]):
+class BaseService(ABC, Generic[TDto, TResult]):
     def __init__(self, collector: Collector[TDto], logger: Logger):
         self.collector = collector
         self.logger = logger
@@ -19,18 +20,18 @@ class BaseService(ABC, Generic[TDto]):
             for platform in platforms
         }
 
-    async def run(self) -> None:
+    async def run(self) -> tuple[TResult | None, bool]:
         name = type(self).__name__
         self.logger.info(f"Starting {name}")
         existing_ids = await self.collect_existing_ids()
-        entities = await self.collector.collect(existing_ids)
+        entities, failed = await self.collector.collect(existing_ids)
         self.logger.info(f"Scraped {len(entities)} entities")
 
         if not entities:
-            return
+            return None, failed
 
-        await self._persist(entities)
+        return await self._persist(entities), failed
 
     @abstractmethod
-    async def _persist(self, entities: list[TDto]) -> None:
+    async def _persist(self, entities: list[TDto]) -> TResult:
         ...

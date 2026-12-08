@@ -91,7 +91,6 @@ class VacancyRepository(BaseRepository[VacancyModel]):
         return name_to_id
 
     @staticmethod
-    @request
     async def save_vacancies(
             entities: list[VacancyDTO],
             company_ids: dict[str, int],
@@ -142,7 +141,6 @@ class VacancyRepository(BaseRepository[VacancyModel]):
         return inserted
 
     @staticmethod
-    @request
     async def save_vacancy_skills(
             entities: list[VacancyDTO],
             vacancy_ids: dict[tuple[str, int], int],

@@ -7,6 +7,8 @@ services:
       DB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in the shell or .env}"
       DB_NAME: "${DB_NAME:?Set DB_NAME in the shell or .env}"
       HEADLESS: "${HEADLESS:-True}"
+      FINDJOB_API_URL: "${FINDJOB_API_URL:-http://findjob-api:8000}"
+      PARSER_API_TOKEN: "${PARSER_API_TOKEN:-}"
       HOST: find_job_postgres
       PORT: "5432"
     volumes:
